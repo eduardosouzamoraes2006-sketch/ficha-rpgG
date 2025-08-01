@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Ficha Ordem Paranormal</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:#0a0a0a;color:#eee;font-family:'Courier New',monospace;padding:20px}
+    .ficha{max-width:1000px;margin:auto;border:2px solid #555;padding:15px;background:#111}
+    h1{text-align:center;font-size:32px;margin-bottom:15px}
+
+    .bom{color:#2ecc71}
+    .extremo{color:#f39c12}
+    .falha{color:#e74c3c}
+
+    .grupo{border:1px solid #555;padding:10px;margin-bottom:15px}
+    .linha{display:flex;gap:10px;margin-bottom:8px}
+    .col{flex:1;display:flex;flex-direction:column}
+    .col label{font-size:12px;margin-bottom:4px}
+    .col input,.col textarea{background:#222;border:1px solid #555;color:#eee;padding:5px}
+
+    .foto{position:relative;width:100px;height:100px;background:#222 center/cover no-repeat;border:2px solid #555;border-radius:50%;margin:auto}
+    .foto input{position:absolute;width:100%;height:100%;opacity:0;cursor:pointer;border-radius:50%}
+
+    .status-item{margin-bottom:10px}
+    .status-item label{font-size:14px}
+    .barra{position:relative;height:18px;border:1px solid #555;border-radius:4px;background:#222;margin:4px 0}
+    .barra span{position:absolute;top:0;left:0;height:100%}
+    .pv{background:#c0392b}.san{background:#2980b9}.kud{background:#f39c12}.oc{background:#8e44ad}
+    .status-item .inputs{display:flex;gap:5px}
+    .status-item .inputs input{width:60px;text-align:center;background:#222;border:1px solid #555;color:#eee}
+
+    .atributos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .atributo,.pericia{display:flex;align-items:center;gap:6px}
+    .atributo label,.pericia label{flex:1;font-size:13px}
+    .atributo input,.pericia input[type=number]{width:48px;text-align:center;background:#222;border:1px solid #555;color:#eee}
+    .pericia input[type=checkbox]{transform:scale(1.15);cursor:pointer}
+
+    .dice{width:20px;height:20px;background:url('d20.png') center/contain no-repeat;cursor:pointer;transition:transform .1s}
+    .dice:active{transform:scale(1.1)}
+
+    .pericias{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:300px;overflow-y:auto}
+
+    .rolar{text-align:center;margin:25px 0}
+    .dado-central{width:60px;height:60px;margin:auto;background:url('d20.png') center/contain no-repeat;cursor:pointer;transition:transform .1s}
+    .dado-central:active{transform:scale(1.1)}
+    .resultado{font-size:22px;margin-top:10px;text-align:center}
+
+    .tabela{width:100%;border-collapse:collapse;margin-top:6px;display:block;max-height:220px;overflow-y:auto;font-size:13px}
+    .tabela th,.tabela td{border:1px solid #555;padding:4px}
+    .tabela tr{display:table;width:100%;table-layout:fixed}
+    .tabela thead{display:table-header-group}
+
+    .antecedentes textarea{width:100%;background:#222;color:#eee;border:1px solid #555;margin-top:4px;padding:5px}
+    button{background:#555;color:#eee;border:none;padding:6px 10px;cursor:pointer;border-radius:4px;margin-top:6px}
+
+    #searchPericia {width:100%;padding:6px;background:#222;border:1px solid #555;color:#eee;margin-bottom:8px}
+    .botoes-ficha{display:flex;gap:10px;justify-content:center;margin-top:15px}
+  </style>
+</head>
+<body>
+  <div class="ficha">
+    <h1>Ordem Paranormal RPG</h1>
+
+    <!-- detalhes -->
+    <div class="grupo">
+      <h2>Detalhes Pessoais</h2>
+      <div class="linha">
+        <div class="col"><label>Nome</label><input></div>
+        <div class="col"><label>Jogador</label><input></div>
+        <div class="col"><label>Ocupação</label><input></div>
+      </div>
+      <div class="linha"><div class="foto"><input type="file" accept="image/*" onchange="loadFoto(event)"></div></div>
+    </div>
+
+    <!-- status -->
+    <div class="grupo">
+      <h2>Status</h2>
+      <div class="status-item">
+        <label>PV</label>
+        <div class="barra"><span id="pvBar" class="pv"></span></div>
+        <div class="inputs"><input id="pvCur" type="number" value="10" min="0"><input id="pvMax" type="number" value="10" min="1"></div>
+      </div>
+      <div class="status-item">
+        <label>Sanidade</label>
+        <div class="barra"><span id="sanBar" class="san"></span></div>
+        <div class="inputs"><input id="sanCur" type="number" value="10" min="0"><input id="sanMax" type="number" value="10" min="1"></div>
+      </div>
+      <div class="status-item">
+        <label>Kudism</label>
+        <div class="barra"><span id="kudBar" class="kud"></span></div>
+        <div class="inputs"><input id="kudCur" type="number" value="5" min="0"><input id="kudMax" type="number" value="5" min="1"></div>
+      </div>
+      <div class="status-item">
+        <label>Ocultismo</label>
+        <div class="barra"><span id="ocBar" class="oc"></span></div>
+        <div class="inputs"><input id="ocCur" type="number" value="5" min="0"><input id="ocMax" type="number" value="5" min="1"></div>
+      </div>
+    </div>
+
+    <!-- atributos -->
+    <div class="grupo">
+      <h2>Atributos</h2>
+      <div id="attrs" class="atributos"></div>
+    </div>
+
+    <!-- perícias -->
+    <div class="grupo">
+      <h2>Perícias</h2>
+      <input type="text" id="searchPericia" placeholder="Pesquisar perícia...">
+      <div id="pericias" class="pericias"></div>
+    </div>
+
+    <!-- dado central -->
+    <div class="rolar">
+      <div class="dado-central" onclick="rollValue(this)"></div>
+      <div id="resGlobal" class="resultado">--</div>
+    </div>
+
+    <!-- rolagem de ataque -->
+    <div class="grupo">
+      <h2>Rolagem de Ataque</h2>
+      <div class="linha">
+        <div class="col">
+          <label>Dano (ex: 1d8+2)</label>
+          <input type="text" id="ataqueFormula" placeholder="1d8+2">
+        </div>
+        <div class="col" style="justify-content:flex-end">
+          <button onclick="rolarAtaque()">Rolar</button>
+        </div>
+      </div>
+      <div id="resAtaque" class="resultado">--</div>
+    </div>
+
+    <!-- inventário -->
+    <div class="grupo">
+      <h2>Inventário</h2>
+      <table id="invTable" class="tabela">
+        <thead><tr><th>Item</th><th>Peso</th><th>Qtd</th><th>Total</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <button onclick="addRow('invTable')">+ Item</button>
+    </div>
+
+    <!-- rituais -->
+    <div class="grupo">
+      <h2>Rituais</h2>
+      <table id="ritTable" class="tabela">
+        <thead><tr><th>Nome</th><th>Custo S</th><th>Custo P</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <button onclick="addRow('ritTable')">+ Ritual</button>
+    </div>
+
+    <!-- antecedentes -->
+    <div class="grupo antecedentes">
+      <h2>Antecedentes</h2>
+      <label>Descrição Pessoal</label><textarea></textarea>
+      <label>Características</label><textarea></textarea>
+      <label>Medos & Manias</label><textarea></textarea>
+    </div>
+
+    <!-- botões -->
+    <div class="botoes-ficha">
+      <button onclick="saveFicha()">💾 Salvar Ficha</button>
+      <button onclick="clearFicha()">🗑️ Apagar Ficha</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'fichaOrdemParanormal';
+
+    function loadFoto(e){
+      const url = URL.createObjectURL(e.target.files[0]);
+      e.target.parentElement.style.backgroundImage = `url(${url})`;
+      saveFicha();
+    }
+
+    ['pv','san','kud','oc'].forEach(p=>{
+      ['Cur','Max'].forEach(s=>{
+        document.getElementById(p+s).addEventListener('input',()=>{
+          const cur = +document.getElementById(p+'Cur').value,
+                max = +document.getElementById(p+'Max').value || 1;
+          document.getElementById(p+'Bar').style.width = (100*cur/max)+'%';
+          saveFicha();
+        });
+      });
+    });
+
+    const atributos = ['Aparência','Constituição','Destreza','Educação','Força','Inteligência','Sorte','Movimento','Tamanho','Poder'];
+    const pericias = ['Antropologia','Medicina','Escalar','Contabilidade','Furtividade','Prestidigitação','Dirigir Autom.','Psicologia','Avaliação','Eletrônica','Lábia','Usar Computadores','Encontrar','Consertos Elét.','Pilotar','Natação','Psicanálise','Esquivar','Nível de Crédito','Arte e Ofício','Língua (outra)','Op. Maquinário','Saltar','Chaveiro','Persuasão','Consertos Mec.','Armas de Fogo (Rifles/Espingardas)','Direito','Arremessar','Primeiros Socorros','Disfarce','Intimidação','Usar Bibliotecas','Arte e Ofício 2','Língua Nativa (EDU)','Lutar (Briga)','Armas de Fogo (Pistolas)','Mundo Natural','Escutar','Navegação','História','Arqueologia','Ocultismo','Rastrear','Charme','Lutar Espada','Sobrevivência','Ciência'];
+
+    atributos.forEach(a=>{
+      const div=document.createElement('div');
+      div.className='atributo';
+      div.innerHTML=`<label>${a}</label><input type="number" min="1" max="20"><div class="dice" onclick="rollValue(this)"></div>`;
+      div.querySelector('input').addEventListener('input', saveFicha);
+      document.getElementById('attrs').appendChild(div);
+    });
+
+    pericias.forEach(p=>{
+      const div=document.createElement('div');
+      div.className='pericia';
+      div.innerHTML=`<input type="checkbox"><label>${p}</label><input type="number" min="1" max="20"><div class="dice" onclick="rollValue(this)"></div>`;
+      div.querySelector('input[type=checkbox]').addEventListener('change', saveFicha);
+      div.querySelector('input[type=number]').addEventListener('input', saveFicha);
+      document.getElementById('pericias').appendChild(div);
+    });
+
+    document.getElementById('searchPericia').addEventListener('input', function(){
+      const termo = this.value.toLowerCase();
+      document.querySelectorAll('#pericias .pericia').forEach(div=>{
+        const nome = div.querySelector('label').textContent.toLowerCase();
+        div.style.display = nome.includes(termo) ? '' : 'none';
+      });
+    });
+
+    function rollValue(el){
+      const caixa = el.closest('.atributo, .pericia');
+      const valor = caixa ? (+caixa.querySelector('input[type=number]').value || 0) : 0;
+      const d20   = Math.floor(Math.random()*20)+1;
+      let resultado='Falha', css='falha';
+      if(valor){
+        const limN = 21 - valor;
+        const limB = 21 - Math.floor(valor/2);
+        const limE = 21 - Math.floor(valor/5);
+        if(d20 >= limE){ resultado='Extremo'; css='extremo'; }
+        else if(d20 >= limB){ resultado='Bom'; css='bom'; }
+        else if(d20 >= limN){ resultado='Normal'; css=''; }
+      }
+      const saida=document.getElementById('resGlobal');
+      saida.className='resultado '+css;
+      saida.textContent=`Você rolou ${d20}: ${resultado}`;
+    }
+
+    function rolarAtaque(){
+      const formula = document.getElementById('ataqueFormula').value.trim();
+      if(!formula){ document.getElementById('resAtaque').textContent = "Digite uma fórmula de dano!"; return; }
+      const regex = /(\d+)d(\d+)([+-]\d+)?/i;
+      const match = formula.match(regex);
+      if(!match){ document.getElementById('resAtaque').textContent = "Formato inválido!"; return; }
+      const qtd = parseInt(match[1]), faces = parseInt(match[2]), mod = match[3] ? parseInt(match[3]) : 0;
+      let total = 0, rolls = [];
+      for(let i=0;i<qtd;i++){ const r = Math.floor(Math.random()*faces)+1; rolls.push(r); total += r; }
+      total += mod;
+      document.getElementById('resAtaque').textContent = `Rolagem: ${rolls.join(', ')}${mod ? (mod>0?` + ${mod}`:` - ${Math.abs(mod)}`) : ''} = ${total}`;
+      saveFicha();
+    }
+
+    function addRow(id){
+      const tb=document.querySelector(`#${id} tbody`);
+      const cols=id==='invTable'?5:4;
+      const tr=document.createElement('tr');
+      for(let i=0;i<cols;i++){
+        const td = document.createElement('td');
+        const inp = document.createElement('input');
+        if(i>0) inp.type="number";
+        inp.addEventListener('input', saveFicha);
+        td.appendChild(inp);
+        tr.appendChild(td);
+      }
+      tb.appendChild(tr);
+      saveFicha();
+    }
+
+    function saveFicha(){
+      const data = {
+        atribs: Array.from(document.querySelectorAll('.atributo input[type=number]')).map(i => i.value),
+        perics: Array.from(document.querySelectorAll('.pericia')).map(div => {
+          const cb = div.querySelector('input[type=checkbox]').checked;
+          const val = div.querySelector('input[type=number]').value;
+          return { checked: cb, value: val };
+        }),
+        ataqueFormula: document.getElementById('ataqueFormula').value,
+        invRows: Array.from(document.querySelectorAll('#invTable tbody tr')).map(tr =>
+          Array.from(tr.querySelectorAll('input')).map(i => i.value)
+        )
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadFicha(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return;
+      const data = JSON.parse(raw);
+      document.querySelectorAll('.atributo input[type=number]').forEach((i, idx) => i.value = data.atribs[idx] || '');
+      document.querySelectorAll('.pericia').forEach((div, idx) => {
+        div.querySelector('input[type=checkbox]').checked = data.perics[idx]?.checked || false;
+        div.querySelector('input[type=number]').value = data.perics[idx]?.value || '';
+      });
+      document.getElementById('ataqueFormula').value = data.ataqueFormula || '';
+      const tbody = document.querySelector('#invTable tbody'); tbody.innerHTML = '';
+      data.invRows?.forEach(row => {
+        const tr = document.createElement('tr');
+        row.forEach((val, i) => {
+          const td = document.createElement('td');
+          const inp = document.createElement('input');
+          if(i>0) inp.type="number";
+          inp.value = val;
+          inp.addEventListener('input', saveFicha);
+          td.appendChild(inp);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function clearFicha(){
+      if(confirm("Tem certeza que deseja apagar toda a ficha?")){
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadFicha);
+  </script>
+</body>
+</html>
